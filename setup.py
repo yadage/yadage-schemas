@@ -13,7 +13,7 @@ setup(
     long_description_content_type = "text/markdown",
     include_package_data = True,
     packages = find_packages(),
-    python_requires=">=3.7",
+    python_requires=">=3.10",
     install_requires = [
         'jsonref',
         'pyyaml',
@@ -21,7 +21,6 @@ setup(
         'jsonschema<=4.9.1',  # c.f. https://github.com/yadage/yadage-schemas/issues/38
         'click',
         'six>=1.4.0',  # six.moves added in six v1.4.0
-        'importlib-resources>=5.10;python_version<"3.9"' # for accessing package filepaths
     ],
       extras_require = {
         'develop': [
@@ -42,11 +41,11 @@ setup(
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3 :: Only",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
         "Programming Language :: Python :: Implementation :: CPython",
         "Topic :: Scientific/Engineering",
         "Topic :: Scientific/Engineering :: Physics",

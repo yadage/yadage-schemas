@@ -4,6 +4,8 @@ import os
 import jsonref
 import requests
 import yaml
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import logging
 from jsonschema import Draft4Validator, validators
 from ..utils import urlopen, schema_and_refresolver
@@ -143,6 +145,13 @@ def loader(toplevel):
     if not base_uri.endswith('/'):
         base_uri = base_uri + '/'
 
+    # Retry transient server errors, e.g. raw.githubusercontent.com
+    # responding with "503 Backend.max_conn reached"
+    retries = Retry(total = 5, backoff_factor = 0.5, status_forcelist = [429, 500, 502, 503, 504])
+    session = requests.Session()
+    session.mount('http://', HTTPAdapter(max_retries = retries))
+    session.mount('https://', HTTPAdapter(max_retries = retries))
+
     def yamlloader(uri):
         if '__yadage__' in uri:
             d, path = uri.split('___yadage___')
@@ -157,9 +166,9 @@ def loader(toplevel):
             if 'YADAGE_SCHEMA_LOAD_TOKEN' in os.environ:
                 kwargs = {'headers': {'PRIVATE-TOKEN':os.environ['YADAGE_SCHEMA_LOAD_TOKEN']}}
             else:
-                kwargs = None
-            r = requests.get(uri,**kwargs)
-            assert r.ok
+                kwargs = {}
+            r = session.get(uri,timeout = 30,**kwargs)
+            r.raise_for_status()
             data = r.content
             return yaml.safe_load(data)
         except:
